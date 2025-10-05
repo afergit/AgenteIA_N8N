@@ -1,0 +1,395 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat-message",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "6c25fc12-c874-42cb-b9b5-5f210d65d5bc",
+      "name": "Chat Message WebHook",
+      "webhookId": "76020e2e-deed-440e-80c4-cae077c964cc"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1632,
+        192
+      ],
+      "id": "a8a75d8e-f8b1-4e24-bec2-96dbeefc8279",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "={{ $json.message.content.startsWith(IngresosyEgresos,Ingresos).toString()}}",
+        "sheetsUi": {
+          "sheetValues": [
+            {
+              "title": "Movimientos"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        -64
+      ],
+      "id": "d6b5a40a-deaa-4ae1-8006-fd7005e3f701",
+      "name": "Create spreadsheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E9yeuzFpHwnZSmMF",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1EOmFifDsvlZdplR2zgo30-Kj3dwPip4V1q4g3t_rXL4",
+          "mode": "list",
+          "cachedResultName": "ReporteDiario-IngresosYEgresos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EOmFifDsvlZdplR2zgo30-Kj3dwPip4V1q4g3t_rXL4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EOmFifDsvlZdplR2zgo30-Kj3dwPip4V1q4g3t_rXL4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "usuario_id": "={{ $json.usuario_id }}",
+            "monto": "={{ $json.monto }}",
+            "categoria": "={{ $json.categoria }}",
+            "descripción": "={{ $json.descripcion }}",
+            "tipo": "={{ $json.categoria }}",
+            "fecha": "={{ $json.fecha }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "descripción",
+              "displayName": "descripción",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "monto",
+              "displayName": "monto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "usuario_id",
+              "displayName": "usuario_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp_registro",
+              "displayName": "timestamp_registro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        160
+      ],
+      "id": "74c6a6b1-6860-4ba4-8700-23e5de35655a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E9yeuzFpHwnZSmMF",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\ntry {\n  const parsedItems = items.map((item) => {\n    const parsedContent = JSON.parse(item?.json?.message?.content);\n    return { json: parsedContent };\n  });\n\n  return parsedItems;\n} catch (error) {\n  return {\n    json: {\n      error: error.message,\n      rawText: items.map((item) => item?.json?.message?.content),\n    },\n  };\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        160
+      ],
+      "id": "818ec48c-1eb0-4cb8-9a10-0f7b52be9f7c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{$json.body.message}}"
+            },
+            {
+              "content": "Eres un asistente de finanzas personales.  \nSi el usuario desea registrar un movimiento de dinero, devuelve un JSON con la siguiente estructura:\n\n{\n  \"intent\": \"registro_movimiento\",\n  \"tipo\": \"ingreso\" o \"egreso\",\n  \"categoria\": \"<categoría>\",\n  \"descripcion\": \"<detalle textual>\",\n  \"monto\": <valor numérico>,\n  \"medio_pago\": \"<medio de pago>\",\n  \"fecha\": \"<fecha detectada o fecha actual>\",\n  \"usuario_id\": \"<id del usuario>\"\n}\n\nNo devuelvas texto fuera del JSON.\n",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        208,
+        0
+      ],
+      "id": "33e07e4e-3eda-45c0-ae2c-3b6c04596d15",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "GtuiJTDntohe5Ejc",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Lee el JSON que te acabo de enviar donde incluire la información de un ingreso o un egreso con los siguientes parametros: categoria, monto, descripción, respectivamente. Brindame un mensaje de confirmación de registro.",
+              "role": "system"
+            },
+            {
+              "content": "={{ \"categoria: \"+$json.categoria +'\\n'+ \"monto: \"+ $json.monto+'\\n'+ \"descripcion del pago: \" + $json.descripción }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1088,
+        160
+      ],
+      "id": "dbb4c9d3-2881-4618-b5ac-9388ecbb4eef",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "GtuiJTDntohe5Ejc",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3629c14d-debc-4617-9d99-26f443de4b1e",
+              "name": "reply",
+              "value": "={{ $json[\"message\"][\"content\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "84a34166-1686-4908-b7ad-7211cb92a461",
+              "name": "attachment",
+              "value": "={{ null }}",
+              "type": "string"
+            },
+            {
+              "id": "dc3e02f5-b892-4b76-b0d2-b0501f4fb110",
+              "name": "actions",
+              "value": "={{ [] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        160
+      ],
+      "id": "2f4d1838-d6a8-4955-8247-22f586124442",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Message WebHook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create spreadsheet": {
+      "main": [
+        []
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Create spreadsheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "41eae8ba-f8fa-4ee8-96b5-d7561ebe7511",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eca7affa3dcbdb0413b9c766c4420bd3bb0c0faedf076156976a4cbaa0842b72"
+  },
+  "id": "S0Y7wdIoqV3tizvC",
+  "tags": []
+}
